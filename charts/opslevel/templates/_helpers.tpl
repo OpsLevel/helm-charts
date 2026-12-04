@@ -145,20 +145,36 @@ FAKTORY_URL is assembled by the kubelet from FAKTORY_PASSWORD, defined just abov
 
 {{/*
 Roll the pods when a password they read from another component's Secret changes in
-values. Only those passwords are hashed, salted with a high-entropy value of the
-pod's own, so the annotation can't be used to guess a weak password offline.
-Secrets managed outside the chart don't roll the pods -- use e.g. Reloader for those.
+values. The passwords are hashed with a salt an attacker can't know: the pod's own
+high-entropy key when the chart creates the pod's Secret, otherwise the user-supplied
+<secret>.checksumSalt, which is then required if any of those passwords is in values.
+With create: false and no passwords in values there is nothing to roll on, so no
+annotation is rendered. Secrets managed outside the chart don't roll the pods -- use
+e.g. Reloader for those.
+Args: list <pod's secret values> <values path of that secret> <own salt> <passwords...>
 */}}
+{{- define "credentials.checksum" -}}
+{{- $secret := index . 0 -}}
+{{- $passwords := slice . 3 -}}
+{{- if or $secret.create (compact $passwords) -}}
+{{- $salt := index . 2 -}}
+{{- if not $secret.create -}}
+{{- $salt = required (printf "%s.checksumSalt must be set to a random value (e.g. `openssl rand -hex 32`) when %s.create is false and component passwords are set in values" (index . 1) (index . 1)) $secret.checksumSalt -}}
+{{- end -}}
+checksum/credentials: {{ prepend $passwords $salt | toJson | sha256sum }}
+{{- end -}}
+{{- end }}
+
 {{- define "opslevel.credentials.checksum" -}}
-checksum/credentials: {{ print .Values.opslevel.secret.secretKeyBase .Values.mysql.secret.password .Values.elasticsearch.secret.password .Values.faktory.secret.password | sha256sum }}
+{{ include "credentials.checksum" (list .Values.opslevel.secret "opslevel.secret" .Values.opslevel.secret.secretKeyBase .Values.mysql.secret.password .Values.elasticsearch.secret.password .Values.faktory.secret.password) }}
 {{- end }}
 
 {{- define "opssight.credentials.checksum" -}}
-checksum/credentials: {{ print .Values.opssight.secret.secretKeyBase .Values.postgres.secret.password .Values.redis.secret.password | sha256sum }}
+{{ include "credentials.checksum" (list .Values.opssight.secret "opssight.secret" .Values.opssight.secret.secretKeyBase .Values.postgres.secret.password .Values.redis.secret.password) }}
 {{- end }}
 
 {{- define "runner.credentials.checksum" -}}
-checksum/credentials: {{ print .Values.runner.secret.token .Values.faktory.secret.password | sha256sum }}
+{{ include "credentials.checksum" (list .Values.runner.secret "runner.secret" .Values.runner.secret.token .Values.faktory.secret.password) }}
 {{- end }}
 
 {{/*

@@ -118,6 +118,10 @@ opslevel:
     externalUUIDPepper: "j08rlk9g4kgirwzpa1iu0qjewc89xafx"
     secretKeyBase: "n4ugfd4s2my7beak6mhfc2wptjxtefy2"
     throttlerPepper: "of7ii1mlx65l8f75kytizj24r6jp2rmz"
+    # Used only when create is false: salts the checksum that rolls the pods when a component
+    # password in values changes. Required then if any such password is set. Use a random
+    # value (e.g. `openssl rand -hex 32`), not a real key.
+    checksumSalt: ""
 
 runner:
   enabled: false
@@ -140,6 +144,10 @@ runner:
     name: "opslevel-runner"
     create: true
     token: ""
+    # Used only when create is false: salts the checksum that rolls the pods when a component
+    # password in values changes. Required then if any such password is set. Use a random
+    # value (e.g. `openssl rand -hex 32`), not a real key.
+    checksumSalt: ""
   config:
     name: "opslevel-runner"
     create: false
@@ -174,6 +182,10 @@ opssight:
     name: "opssight"
     create: true
     secretKeyBase: "5x6bcne8x7ufmqxilmow45a1utm5rz88"
+    # Used only when create is false: salts the checksum that rolls the pods when a component
+    # password in values changes. Required then if any such password is set. Use a random
+    # value (e.g. `openssl rand -hex 32`), not a real key.
+    checksumSalt: ""
 
 mysql:
   external: false

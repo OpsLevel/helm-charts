@@ -24,7 +24,7 @@ spec:
         app.kubernetes.io/part-of: runner-faktory
       annotations:
         checksum/secret: {{ include (print $.Template.BasePath "/runner/secret.yaml") . | sha256sum }}
-        {{- include "runner.credentials.checksum" . | nindent 8 }}
+        {{- with include "runner.credentials.checksum" . }}{{ . | nindent 8 }}{{- end }}
 {{- with .Values.runner.pod.annotations }}
 {{ toYaml . | indent 8 }}
 {{- end }}
