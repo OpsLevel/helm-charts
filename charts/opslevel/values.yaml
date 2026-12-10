@@ -349,8 +349,9 @@ faktory:
   storageSize: "8Gi"
   pod:
     annotations: {}
-  # Set create: false to supply this Secret yourself. It needs FAKTORY_PASSWORD, plus
-  # FAKTORY_LICENSE if you have a Faktory Enterprise license. The app and runner build
+  # Set create: false to supply this Secret yourself. It needs only FAKTORY_PASSWORD: the
+  # Faktory Enterprise license from your OpsLevel license is kept in the chart-managed
+  # opslevel-faktory-license Secret either way. The app and runner build
   # FAKTORY_URL from FAKTORY_PASSWORD, which is not URL-encoded: avoid @ / : # ? % in it.
   secret:
     create: true

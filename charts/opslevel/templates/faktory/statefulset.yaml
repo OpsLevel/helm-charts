@@ -22,6 +22,7 @@ spec:
       annotations:
         checksum/config: {{ include (print $.Template.BasePath "/faktory/configmap.yaml") . | sha256sum }}
         checksum/secret: {{ include (print $.Template.BasePath "/faktory/secret.yaml") . | sha256sum }}
+        checksum/license: {{ include (print $.Template.BasePath "/faktory/license-secret.yaml") . | sha256sum }}
 {{- with .Values.faktory.pod.annotations }}
 {{ toYaml . | indent 8 }}
 {{- end }}
@@ -49,6 +50,15 @@ spec:
             - info
             - -e
             - production
+          env:
+            # Takes precedence over a FAKTORY_LICENSE in the password Secret, so a copy
+            # there can't go stale. Absent when the license has no Faktory license field.
+            - name: FAKTORY_LICENSE
+              valueFrom:
+                secretKeyRef:
+                  name: opslevel-faktory-license
+                  key: FAKTORY_LICENSE
+                  optional: true
           envFrom:
             - secretRef:
                 name: {{ .Values.faktory.secret.name }}
