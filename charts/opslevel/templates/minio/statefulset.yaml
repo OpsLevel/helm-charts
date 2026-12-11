@@ -51,6 +51,14 @@ spec:
               containerPort: 9000
             - name: http-console
               containerPort: 9001
+          # /minio/health/ready checks only this node, not quorum, so it cannot
+          # deadlock the one-at-a-time startup of a fresh install.
+          readinessProbe:
+            httpGet:
+              path: /minio/health/ready
+              port: http
+            periodSeconds: 5
+            failureThreshold: 3
           {{- with .Values.objectStorage.resources }}
           resources:
             {{- toYaml . | nindent 12 }}
