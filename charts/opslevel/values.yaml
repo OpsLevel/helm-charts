@@ -50,8 +50,8 @@ opslevel:
   ssrfAllowedIpRanges: []
   image:
     repository: "746108190720.dkr.ecr.us-east-1.amazonaws.com/opslevel"
-    tag: "selfhosted-prod-54aabc85685a4a2cc3893c2779b8da760cf8ab2a"
-    digest: "sha256:1e23c946386f2162853f9c4548cf5aa56457463ad5237b00f282b144d74babdd"
+    tag: "selfhosted-prod-c69ad4beeffa108de6431d4162990c33940835e7"
+    digest: "sha256:ad9e6061ecf6c505ebbc233f5f1c8335690030b893c59c8a97dcc2067191e483"
   account:
     name: "Main"
     username: "Alice Wonderland"
@@ -165,8 +165,8 @@ opssight:
   enabled: true
   image:
     repository: "746108190720.dkr.ecr.us-east-1.amazonaws.com/opssight"
-    tag: "selfhosted-production-062141f-1796312253"
-    digest: "sha256:b619345d899856c4d9e10b493edc761e23b3426f7d1c67aebbf47ee9432cc6ef"
+    tag: "selfhosted-production-2df06b7-1796663035"
+    digest: "sha256:fa53a3d80bbb28e2d04b856cfddd9505131770b906145e6d3527297e54b6f994"
   pod:
     annotations: {}
   web:
