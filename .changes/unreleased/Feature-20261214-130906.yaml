@@ -1,0 +1,3 @@
+kind: Feature
+body: The bundled MinIO bucket now expires webhook payloads under payload/ after 29 days. If you use your own S3 bucket, add the same lifecycle rule to it.
+time: 2026-12-14T13:09:06.527888-05:00
