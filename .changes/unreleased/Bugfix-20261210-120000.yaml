@@ -1,0 +1,3 @@
+kind: Bugfix
+body: 'Supplying the Faktory Secret yourself (`faktory.secret.create: false`) no longer drops the Faktory Enterprise license, which made Faktory fail with "No valid license". The license from your OpsLevel license is now kept in its own chart-managed Secret, `opslevel-faktory-license`, whatever `faktory.secret.create` is, and it takes precedence over any `FAKTORY_LICENSE` in the Faktory Secret, so you can remove a copy you added there. A supplied `opslevel-faktory` Secret needs only `FAKTORY_PASSWORD`.'
+time: 2026-12-10T12:00:00.000000-05:00
