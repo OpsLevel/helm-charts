@@ -329,7 +329,25 @@ objectStorage:
     annotations: {}
   securityContext: {}
   storageClass: ""
-  storageSize: "8Gi"
+  # Size of each of the 4 MinIO volumes. MinIO keeps half for redundancy, so usable
+  # space is about 2 x storageSize (about 64Gi at 32Gi). It only applies to new
+  # installs: an existing install keeps its current volume size, because Kubernetes
+  # can't change a StatefulSet's volume template. That check needs cluster access, so
+  # if you render with `helm template` (e.g. Argo CD or Flux), set storageSize to your
+  # current size (8Gi unless you changed it) before upgrading or the sync fails.
+  # To grow an existing install, with <ns> its namespace and <size> larger than today's:
+  #   1. Allow expansion on the storage class, if it doesn't already:
+  #        kubectl patch storageclass <class> -p '{"allowVolumeExpansion":true}'
+  #   2. Resize all 4 volumes; MinIO uses only as much of each as the smallest has:
+  #        for n in 0 1 2 3; do kubectl -n <ns> patch pvc data-minio-$n \
+  #          -p '{"spec":{"resources":{"requests":{"storage":"<size>"}}}}'; done
+  #   3. Wait until `kubectl -n <ns> get pvc` shows <size> for all 4. Drivers that
+  #      grow mounted volumes (such as AWS EBS) need no restart; if one stays at
+  #      FileSystemResizePending, restart its minio-N pod, one pod at a time.
+  #   4. Optionally set storageSize to <size> so a recreated volume comes back at
+  #      that size: `kubectl -n <ns> delete statefulset minio --cascade=orphan`
+  #      (pods and data keep running), then `helm upgrade` with the new value.
+  storageSize: "32Gi"
   secret:
     create: true
     name: "opslevel-object-storage"

@@ -15,6 +15,8 @@ data:
       mc --config-dir /opslevel_config ready opslevel
       mc --config-dir /opslevel_config mb --ignore-existing opslevel/${MINIO_BUCKET_NAME}
       mc --config-dir /opslevel_config anonymous set public opslevel/${MINIO_BUCKET_NAME}
+      echo '{"Rules":[{"ID":"expire-payloads","Status":"Enabled","Filter":{"Prefix":"payload/"},"Expiration":{"Days":29}}]}' \
+        | mc --config-dir /opslevel_config ilm import opslevel/${MINIO_BUCKET_NAME}
       sleep 600 &
       wait $!
     done;

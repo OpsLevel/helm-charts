@@ -227,3 +227,20 @@ httpGet:
     - name: Host
       value: '{{ .Values.opslevel.subdomain }}.{{ .Values.opslevel.domain }}'
 {{- end }}
+
+{{/*
+opslevel.volumeSize keeps an existing StatefulSet's volume size. Its
+volumeClaimTemplates can't change, so a new storageSize default (or an edited
+value) would otherwise fail every upgrade; it applies only to fresh installs.
+lookup sees nothing under helm template or a client-side dry run, which then
+render .size. Args: ns, name (StatefulSet), claim (volumeClaimTemplate), size.
+*/}}
+{{- define "opslevel.volumeSize" -}}
+{{- $size := .size -}}
+{{- with lookup "apps/v1" "StatefulSet" .ns .name -}}
+{{- range .spec.volumeClaimTemplates -}}
+{{- if eq .metadata.name $.claim -}}{{- $size = .spec.resources.requests.storage -}}{{- end -}}
+{{- end -}}
+{{- end -}}
+{{- $size -}}
+{{- end -}}
